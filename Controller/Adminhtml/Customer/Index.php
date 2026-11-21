@@ -22,6 +22,7 @@ use Magento\Sales\Api\OrderRepositoryInterface;
 use Magento\Store\Model\App\Emulation;
 use Magento\Store\Model\StoreManagerInterface;
 use MagePal\GuestToCustomer\Helper\Data;
+use Psr\Log\LoggerInterface;
 
 /**
  * Class Index
@@ -69,6 +70,11 @@ class Index extends Action
      */
     private $storeManager;
 
+    /*
+     * @var LoggerInterface
+     */
+    private LoggerInterface $logger;
+
     /**
      * Index constructor.
      * @param Context $context
@@ -88,7 +94,8 @@ class Index extends Action
         Session $authSession,
         Data $helperData,
         StoreManagerInterface $storeManager,
-        Emulation $emulation
+        Emulation $emulation,
+        LoggerInterface $logger
     ) {
         parent::__construct($context);
 
@@ -100,6 +107,7 @@ class Index extends Action
         $this->helperData = $helperData;
         $this->emulation = $emulation;
         $this->storeManager = $storeManager;
+        $this->logger = $logger;
     }
 
     /**
@@ -109,49 +117,71 @@ class Index extends Action
     public function execute()
     {
         $request = $this->getRequest();
-        $orderId = $request->getPost('order_id', null);
+        $orderIdRaw = $request->getPost('order_id', null);
         $resultJson = $this->resultJsonFactory->create();
 
-        /** @var  $order OrderInterface */
-        $order = $this->orderRepository->get($orderId);
-
-        if ($orderId && $order->getEntityId()) {
-            try {
-                //get website id from order
-
-                if ($this->isEmailAvailable($order->getCustomerEmail(), $order->getStore()->getWebsiteId())) {
-                    $this->emulation->startEnvironmentEmulation($order->getStoreId(), 'adminhtml');
-                    $customer = $this->orderCustomerService->create($orderId);
-                    $this->emulation->stopEnvironmentEmulation();
-                } elseif ($this->helperData->isMergeIfCustomerAlreadyExists()) {
-                    $customer = $this->customerRepository->get($order->getCustomerEmail());
-                } else {
-                    return $resultJson->setData(
-                        $this->getMessage(true, 'Customer with email address already exists')
-                    );
-                }
-
-                $this->helperData->setCustomerData($order, $customer);
-
-                $comment = sprintf(
-                    __("Guest order converted by admin user: %s"),
-                    $this->authSession->getUser()->getUserName()
-                );
-
-                $order->addStatusHistoryComment($comment);
-
-                $this->orderRepository->save($order);
-
-                $this->helperData->dispatchCustomerOrderLinkEvent($customer->getId(), $order->getIncrementId());
-
-                $this->messageManager->addSuccessMessage(__('Order was successfully converted.'));
-
-                return $resultJson->setData($this->getMessage(false, 'Order was successfully converted.'));
-            } catch (Exception $e) {
-                return $resultJson->setData($this->getMessage(true, $e->getMessage()));
-            }
-        } else {
+        // Validate order_id is a positive integer to prevent type-juggling and injection
+        $orderId = filter_var($orderIdRaw, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($orderId === false) {
             return $resultJson->setData($this->getMessage(true, 'Invalid order id.'));
+        }
+
+        try {
+            /** @var $order OrderInterface */
+            $order = $this->orderRepository->get($orderId);
+        } catch (\Magento\Framework\Exception\NoSuchEntityException $e) {
+            return $resultJson->setData($this->getMessage(true, 'Order not found.'));
+        } catch (Exception $e) {
+            // Log the real error internally; do not expose raw exception messages to the admin UI
+            $this->messageManager->addError(__('Failed to load order. Please try again.'));
+            $this->logger->critical(__('Guest to Customer failed to load order. Please try again. %1', $e->getMessage() ));
+            return $resultJson->setData($this->getMessage(true, 'Failed to load order.'));
+        }
+
+        if (!$order->getEntityId()) {
+            return $resultJson->setData($this->getMessage(true, 'Invalid order id.'));
+        }
+
+        try {
+            //get website id from order
+
+            if ($this->isEmailAvailable($order->getCustomerEmail(), $order->getStore()->getWebsiteId())) {
+                $this->emulation->startEnvironmentEmulation($order->getStoreId(), 'adminhtml');
+                $customer = $this->orderCustomerService->create($orderId);
+                $this->emulation->stopEnvironmentEmulation();
+            } elseif ($this->helperData->isMergeIfCustomerAlreadyExists()) {
+                $customer = $this->customerRepository->get($order->getCustomerEmail());
+            } else {
+                return $resultJson->setData(
+                    $this->getMessage(true, 'This operation cannot be completed because a customer account already exists.')
+                );
+            }
+
+            $this->helperData->setCustomerData($order, $customer);
+
+            $comment = sprintf(
+                __("Guest order converted by admin user: %s"),
+                $this->authSession->getUser()->getUserName()
+            );
+
+            $order->addStatusHistoryComment($comment);
+
+            $this->orderRepository->save($order);
+
+            $this->helperData->dispatchCustomerOrderLinkEvent(
+                $customer->getId(),
+                $order->getIncrementId(),
+                $order->getId()
+            );
+
+            $this->messageManager->addSuccessMessage(__('Order was successfully converted.'));
+
+            return $resultJson->setData($this->getMessage(false, 'Order was successfully converted.'));
+        } catch (Exception $e) {
+            // Log the real error internally; do not expose raw exception messages to the admin UI
+            $this->messageManager->addError(__('Order conversion failed: Please try again'));
+            $this->logger->critical(__('Guest to Customer conversion failed. Please try again. %1', $e->getMessage() ));
+            return $resultJson->setData($this->getMessage(true, 'Order conversion failed.'));
         }
     }
 

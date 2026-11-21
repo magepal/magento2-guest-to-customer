@@ -20,6 +20,11 @@ use Magento\Newsletter\Model\SubscriberFactory;
  * Class LookupForm
  * @package MagePal\GuestToCustomer\Block\Customer
  */
+
+/**
+ * @method bool getIsHyva() Returns true if the layout is using Hyva theme.
+ */
+
 class LookupForm extends Template
 {
     /**
@@ -90,4 +95,15 @@ class LookupForm extends Template
     {
         return $this->getUrl('customer/guesttocustomer/lookupformPost');
     }
+
+    /**
+     * Get back url
+     *
+     * @return string
+     */
+    public function getBackUrl()
+    {
+        return $this->getUrl('customer/account/');
+    }
+
 }

@@ -39,7 +39,7 @@ class GuestToCustomerButtonList extends ButtonList
         $order = $coreRegistry->registry('current_order');
 
         if ($helperData->isEnabled() && $order && !$order->getCustomerId()) {
-            $message ='Are you sure you want to do this?';
+            $message = __('Are you sure you want to do this?');
             $url = $urlBuilder->getUrl('guesttocustomer/customer/index');
 
             $this->add('guesttocustomer', [

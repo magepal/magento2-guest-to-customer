@@ -8,7 +8,9 @@
 namespace MagePal\GuestToCustomer\Plugin\Api;
 
 use Magento\Sales\Api\OrderCustomerManagementInterface;
+use Magento\Sales\Api\OrderRepositoryInterface;
 use MagePal\GuestToCustomer\Helper\Data;
+use Psr\Log\LoggerInterface;
 
 class OrderCustomerManagementInterfacePlugin
 {
@@ -18,19 +20,35 @@ class OrderCustomerManagementInterfacePlugin
     protected $helperData;
 
     /**
+     * @var OrderRepositoryInterface
+     */
+    protected $orderRepository;
+
+    /**
+     * @var LoggerInterface
+     */
+    private  $logger;
+
+    /**
      * OrderCustomerManagementInterfacePlugin constructor.
+     *
      * @param Data $helperData
+     * @param OrderRepositoryInterface $orderRepository
      */
     public function __construct(
-        Data $helperData
+        Data $helperData,
+        OrderRepositoryInterface $orderRepository,
+        LoggerInterface $logger
     ) {
         $this->helperData = $helperData;
+        $this->orderRepository = $orderRepository;
+        $this->logger = $logger;
     }
 
     /**
      * @param OrderCustomerManagementInterface $subject
      * @param callable $proceed
-     * @param $orderId
+     * @param int $orderId Order entity ID
      * @return mixed
      */
     public function aroundCreate(
@@ -41,7 +59,16 @@ class OrderCustomerManagementInterfacePlugin
         $customer = $proceed($orderId);
 
         if ($customer && $customer->getId()) {
-            $this->helperData->dispatchCustomerOrderLinkEvent($customer->getId(), $orderId);
+            try {
+                $order = $this->orderRepository->get($orderId);
+                $this->helperData->dispatchCustomerOrderLinkEvent(
+                    $customer->getId(),
+                    $order->getIncrementId(),
+                    $order->getId()
+                );
+            } catch (\Exception $e) {
+                $this->logger->info($e);
+            }
         }
 
         return $customer;

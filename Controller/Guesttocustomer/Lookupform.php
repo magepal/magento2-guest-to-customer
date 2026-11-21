@@ -69,7 +69,7 @@ class Lookupform extends AbstractAccount
         }
 
         $resultPage->getConfig()->getTitle()->set(__('Add exiting order to my account'));
-        $resultPage->getLayout()->getBlock('messages')->setEscapeMessageFlag(true);
+        $resultPage->getLayout()->getBlock('messages');
 
         return $resultPage;
     }

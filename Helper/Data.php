@@ -70,16 +70,19 @@ class Data extends AbstractHelper
     }
 
     /**
-     * @param $customerId int
-     * @param $orderId int
+     * Dispatch event when a guest order is linked to a customer.
+     *
+     * @param int $customerId
+     * @param string $incrementId Order increment ID (visible order number)
+     * @param int|null $entityId Order entity ID (database primary key)
      * @return $this
      */
-    public function dispatchCustomerOrderLinkEvent($customerId, $orderId)
+    public function dispatchCustomerOrderLinkEvent($customerId, $incrementId, $entityId)
     {
         $this->_eventManager->dispatch('magepal_guest_to_customer_save', [
             'customer_id' => $customerId,
-            'order_id' => $orderId, //incrementId
-            'increment_id' => $orderId //$incrementId
+            'order_id' => $entityId,
+            'increment_id' => $incrementId
         ]);
 
         return $this;

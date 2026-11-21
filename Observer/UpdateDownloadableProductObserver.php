@@ -8,9 +8,12 @@
 namespace MagePal\GuestToCustomer\Observer;
 
 use Exception;
+use Magento\Downloadable\Model\Link\Purchased;
 use Magento\Downloadable\Model\Link\PurchasedFactory;
+use Magento\Downloadable\Model\Link\Purchased\Item as PurchasedItem;
 use Magento\Framework\Event\Observer as EventObserver;
 use Magento\Framework\Event\ObserverInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * Class UpdateDownloadableProductObserver
@@ -24,12 +27,20 @@ class UpdateDownloadableProductObserver implements ObserverInterface
     protected $purchasedFactory;
 
     /**
+     * @var LoggerInterface
+     */
+    protected $logger;
+
+    /**
      * @param PurchasedFactory $purchasedFactory
+     * @param LoggerInterface $logger
      */
     public function __construct(
-        PurchasedFactory $purchasedFactory
+        PurchasedFactory $purchasedFactory,
+        LoggerInterface $logger
     ) {
         $this->purchasedFactory = $purchasedFactory;
+        $this->logger = $logger;
     }
 
     /**
@@ -49,12 +60,29 @@ class UpdateDownloadableProductObserver implements ObserverInterface
                 );
 
                 if ($purchased->getId()) {
-                    $purchased->setCustomerId($customerId);
-                    $purchased->save();
+                    // Only reassign if at least one purchased item is in an available status.
+                    // This prevents restoring access to expired or pending downloadable links.
+                    $items = $purchased->getItems();
+                    $hasAvailableItem = false;
+                    foreach ($items as $item) {
+                        /** @var PurchasedItem $item */
+                        if ($item->getStatus() === PurchasedItem::LINK_STATUS_AVAILABLE) {
+                            $hasAvailableItem = true;
+                            break;
+                        }
+                    }
+                    if ($hasAvailableItem) {
+                        $purchased->setCustomerId($customerId);
+                        $purchased->save();
+                    }
                 }
             }
         } catch (Exception $e) {
-            //do nothing
+            $this->logger->critical(
+                'Failed to reassign downloadable product for order ' . $incrementId
+                . ' to customer ' . $customerId . ': ' . $e->getMessage(),
+                ['exception' => $e]
+            );
         }
     }
 }
