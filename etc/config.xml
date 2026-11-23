@@ -9,9 +9,18 @@
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
     <default>
         <guesttocustomer>
+            <general>
+                <enabled>0</enabled>
+                <customer_dashboard>0</customer_dashboard>
+            </general>
             <merge>
                 <name>1</name>
             </merge>
+            <email_notification>
+                <admin_enabled>0</admin_enabled>
+                <email_identity>general</email_identity>
+                <email_template>guesttocustomer_email_notification_email_template</email_template>
+            </email_notification>
         </guesttocustomer>
     </default>
 </config>

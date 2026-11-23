@@ -24,6 +24,10 @@ class Data extends AbstractHelper
     const XML_CUSTOMER_DASHBOARD = 'guesttocustomer/general/customer_dashboard';
     const XML_CUSTOMER_ALREADY_EXISTS = 'guesttocustomer/general/merge_customer_already_exists';
 
+    const XML_PATH_EMAIL_ADMIN_ENABLED = 'guesttocustomer/email_notification/admin_enabled';
+    const XML_PATH_EMAIL_IDENTITY = 'guesttocustomer/email_notification/email_identity';
+    const XML_PATH_EMAIL_TEMPLATE = 'guesttocustomer/email_notification/email_template';
+
     const XML_MERGE_CUSTOMER_GROUP = 'guesttocustomer/merge/group';
     const XML_MERGE_CUSTOMER_NAME = 'guesttocustomer/merge/name';
     const XML_MERGE_CUSTOMER_DOB = 'guesttocustomer/merge/dob';
@@ -67,6 +71,42 @@ class Data extends AbstractHelper
     public function isMergeIfCustomerAlreadyExists()
     {
         return $this->isConfigEnabled(self::XML_CUSTOMER_ALREADY_EXISTS);
+    }
+
+    /**
+     * Whether email notification is enabled for admin-initiated order linking.
+     *
+     * @return bool
+     */
+    public function isEnabledEmailNotification()
+    {
+        return $this->isConfigEnabled(self::XML_PATH_EMAIL_ADMIN_ENABLED);
+    }
+
+    /**
+     * Get the configured email identity for guest order linked notification.
+     *
+     * @return string
+     */
+    public function getEmailIdentity()
+    {
+        return $this->scopeConfig->getValue(
+            self::XML_PATH_EMAIL_IDENTITY,
+            ScopeInterface::SCOPE_STORE
+        );
+    }
+
+    /**
+     * Get the configured email template identifier for guest order linked notification.
+     *
+     * @return string
+     */
+    public function getEmailTemplateId()
+    {
+        return $this->scopeConfig->getValue(
+            self::XML_PATH_EMAIL_TEMPLATE,
+            ScopeInterface::SCOPE_STORE
+        );
     }
 
     /**

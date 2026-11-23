@@ -1,0 +1,35 @@
+<!--
+/**
+ * Copyright © MagePal LLC. All rights reserved.
+ * See COPYING.txt for license details.
+ * https://www.magepal.com | support@magepal.com
+ */
+-->
+<!--@subject {{trans "Your guest order has been linked to a customer account"}} @-->
+<!--@vars {
+"var order.increment_id":"Order Id",
+"var customer_name":"Customer Name",
+"var store.frontend_name":"Store Frontend Name",
+"var store_email":"Store Email",
+"var store_phone":"Store Phone"
+} @-->
+{{template config_path="design/email/header_template"}}
+
+<table>
+    <tr class="email-intro">
+        <td>
+            <p class="greeting">{{trans "Hello,"}}</p>
+            <p>
+                {{trans "Your guest order #%order_id has been linked to a customer account (%customer_name)."
+                    order_id=$order_id
+                    customer_name=$customer_name
+                |raw}}
+            </p>
+            <p>
+                {{trans 'If you have questions about this change, you can email us at <a href="mailto:%store_email">%store_email</a>' store_email=$store_email |raw}}{{depend $store_phone}} {{trans 'or call us at <a href="tel:%store_phone">%store_phone</a>' store_phone=$store_phone |raw}}{{/depend}}.
+            </p>
+        </td>
+    </tr>
+</table>
+
+{{template config_path="design/email/footer_template"}}

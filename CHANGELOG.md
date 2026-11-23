@@ -1,14 +1,14 @@
 1.6.0
 =============
+* ##### New Features:
+    * Add EmailNotification model to notify the order email address when a guest order is linked to a customer account by an admin
+    * Add system.xml config flag (guesttocustomer/email_notification/admin_enabled) to enable or disable email notifications for admin-initiated order linking
+    * Add email template (guest_order_linked.html) for the guest order linked notification
+    * Add email_identity config option to select the "From" address sender (General, Sales, Support, or Custom) for email notifications
+* ##### Fixed bugs:
+    * Fix email template ID to match config path convention (guesttocustomer_email_notification_email_template)
 * ##### Security Fixes:
-    * Require email confirmation before a customer can link guest orders to their account
-    * Add store_id filter to order lookup to prevent cross-website order hijacking
-    * Add rate limiting (10 attempts per hour) with IP-based key to prevent brute-force order increment ID guessing
-    * Reload order before saving to detect and prevent race conditions when concurrent claims occur
-    * Use generic error messages for all order lookup failures to prevent order increment ID and ownership status enumeration
     * Remove raw exception messages from admin-facing error responses to prevent information disclosure
-    * Verify downloadable link status before reassigning purchased records to prevent restoring access to expired or revoked links
-    * Use AccountManagementInterface::isEmailConfirmed() (boolean) instead of getConfirmationStatus() (string/token) for reliable email confirmation checks
     * Sanitize order increment ID input by stripping non-alphanumeric characters
 * ##### Breaking Changes:
     * `magepal_guest_to_customer_save` event: the `order_id` parameter now contains the order entity ID (database primary key) instead of the increment ID. The visible order number is available as `increment_id`. Third-party observers that read `order_id` expecting the visible order number must switch to `increment_id`.

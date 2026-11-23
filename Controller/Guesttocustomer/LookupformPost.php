@@ -24,6 +24,7 @@ use Magento\Store\Model\StoreManagerInterface;
 use Magento\Framework\App\CacheInterface;
 use Psr\Log\LoggerInterface;
 use MagePal\GuestToCustomer\Helper\Data;
+use MagePal\GuestToCustomer\Model\EmailNotification;
 
 class LookupformPost extends AbstractAccount
 {
@@ -80,6 +81,11 @@ class LookupformPost extends AbstractAccount
     private RemoteAddress $remoteAddress;
 
     /**
+     * @var EmailNotification
+     */
+    private EmailNotification $emailNotification;
+
+    /**
      * @param Context $context
      * @param Session $customerSession
      * @param PageFactory $resultPageFactory
@@ -106,6 +112,7 @@ class LookupformPost extends AbstractAccount
         LoggerInterface $logger,
         CacheInterface $cache,
         RemoteAddress $remoteAddress,
+        EmailNotification $emailNotification
     ) {
         $this->resultPageFactory = $resultPageFactory;
         $this->session = $customerSession;
@@ -117,9 +124,10 @@ class LookupformPost extends AbstractAccount
         $this->accountManagement = $accountManagement;
         $this->logger = $logger;
         $this->cache = $cache;
+        $this->remoteAddress = $remoteAddress;
+        $this->emailNotification = $emailNotification;
 
         parent::__construct($context);
-        $this->remoteAddress = $remoteAddress;
     }
 
     /**
@@ -154,7 +162,7 @@ class LookupformPost extends AbstractAccount
             $searchCriteria = $this->searchCriteriaBuilder
                 ->addFilter('increment_id', $incrementId, 'eq')
                 ->addFilter('store_id', $storeId, 'eq')
-                ->addFilter('customer_id', NULL, 'eq')
+                ->addFilter('customer_id', ['null' => true], 'null')
                 ->create();
 
             $orderList = $this->orderRepository->getList($searchCriteria);
@@ -238,8 +246,9 @@ class LookupformPost extends AbstractAccount
             $this->helperData->setCustomerData($freshOrder, $customer);
 
             $comment = sprintf(
-                __("Guest order converted by customer: %s"),
-                $customer->getEmail()
+                __("Guest order converted by customer: %s (Customer ID: %s)"),
+                $customer->getEmail(),
+                $customer->getId()
             );
 
             $freshOrder->addStatusHistoryComment($comment);
@@ -250,6 +259,8 @@ class LookupformPost extends AbstractAccount
                 $freshOrder->getIncrementId(),
                 $freshOrder->getId()
             );
+
+            $this->emailNotification->send($order, $order->getStoreId());
 
             $this->messageManager->addSuccessMessage(__('Order was successfully added to your account'));
         } else {

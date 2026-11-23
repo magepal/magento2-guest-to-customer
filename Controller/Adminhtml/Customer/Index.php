@@ -22,6 +22,7 @@ use Magento\Sales\Api\OrderRepositoryInterface;
 use Magento\Store\Model\App\Emulation;
 use Magento\Store\Model\StoreManagerInterface;
 use MagePal\GuestToCustomer\Helper\Data;
+use MagePal\GuestToCustomer\Model\EmailNotification;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -76,6 +77,11 @@ class Index extends Action
     private LoggerInterface $logger;
 
     /**
+     * @var EmailNotification
+     */
+    private EmailNotification $emailNotification;
+
+    /**
      * Index constructor.
      * @param Context $context
      * @param OrderRepositoryInterface $orderRepository
@@ -84,6 +90,7 @@ class Index extends Action
      * @param JsonFactory $resultJsonFactory
      * @param Session $authSession
      * @param Data $helperData
+     * @param EmailNotification $emailNotification
      */
     public function __construct(
         Context $context,
@@ -95,7 +102,8 @@ class Index extends Action
         Data $helperData,
         StoreManagerInterface $storeManager,
         Emulation $emulation,
-        LoggerInterface $logger
+        LoggerInterface $logger,
+        EmailNotification $emailNotification
     ) {
         parent::__construct($context);
 
@@ -108,6 +116,7 @@ class Index extends Action
         $this->emulation = $emulation;
         $this->storeManager = $storeManager;
         $this->logger = $logger;
+        $this->emailNotification = $emailNotification;
     }
 
     /**
@@ -173,6 +182,11 @@ class Index extends Action
                 $order->getIncrementId(),
                 $order->getId()
             );
+
+            // Send notification email to the order's email address if enabled
+            if ($this->helperData->isEnabledEmailNotification()) {
+                $this->emailNotification->send($order, $order->getStoreId());
+            }
 
             $this->messageManager->addSuccessMessage(__('Order was successfully converted.'));
 
