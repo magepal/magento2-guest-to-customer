@@ -95,7 +95,7 @@
     * Retrieve CustomerInterface instead of Customer model
     * Moved customer data setup logic to helper
     * Added helper method: setCustomerData()
-    * Added order comment on succesful conversion
+    * Added order comment on successful conversion
     * Remove unused check: "Email address already belongs to an existing customer."
     * Update full customer info when converting guest orders
     * Added admin support for assigning guest orders to customer accounts
