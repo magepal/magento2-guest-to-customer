@@ -52,8 +52,8 @@ class EmailNotification
      * EmailNotification constructor.
      *
      * @param TransportBuilder $transportBuilder
-     * @param LoggerInterface $logger
-     * @param Data $helperData
+     * @param LoggerInterface  $logger
+     * @param Data             $helperData
      */
     public function __construct(
         TransportBuilder $transportBuilder,
@@ -70,8 +70,8 @@ class EmailNotification
     /**
      * Send notification email to the order's email address.
      *
-     * @param OrderInterface $order
-     * @param int $storeId
+     * @param  OrderInterface $order
+     * @param  int            $storeId
      * @return bool true if email was sent successfully, false otherwise
      */
     public function send(OrderInterface $order, int $storeId): bool

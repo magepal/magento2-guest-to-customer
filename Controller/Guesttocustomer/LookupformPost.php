@@ -86,18 +86,18 @@ class LookupformPost extends AbstractAccount
     private EmailNotification $emailNotification;
 
     /**
-     * @param Context $context
-     * @param Session $customerSession
-     * @param PageFactory $resultPageFactory
-     * @param Data $helperData
-     * @param OrderRepositoryInterface $orderRepository
-     * @param SearchCriteriaBuilder $searchCriteriaBuilder
-     * @param Validator $formKeyValidator
-     * @param StoreManagerInterface $storeManager
+     * @param Context                    $context
+     * @param Session                    $customerSession
+     * @param PageFactory                $resultPageFactory
+     * @param Data                       $helperData
+     * @param OrderRepositoryInterface   $orderRepository
+     * @param SearchCriteriaBuilder      $searchCriteriaBuilder
+     * @param Validator                  $formKeyValidator
+     * @param StoreManagerInterface      $storeManager
      * @param AccountManagementInterface $accountManagement
-     * @param LoggerInterface $logger
-     * @param CacheInterface $cache
-     * @param RemoteAddress $remoteAddress
+     * @param LoggerInterface            $logger
+     * @param CacheInterface             $cache
+     * @param RemoteAddress              $remoteAddress
      */
     public function __construct(
         Context $context,
@@ -194,7 +194,7 @@ class LookupformPost extends AbstractAccount
     /**
      * Sanitize order increment ID input to prevent injection.
      *
-     * @param string|null $incrementId
+     * @param  string|null $incrementId
      * @return string|null
      */
     private function sanitizeIncrementId($incrementId)
@@ -209,7 +209,7 @@ class LookupformPost extends AbstractAccount
     /**
      * Check rate limiting for order claim attempts.
      *
-     * @param int $customerId
+     * @param  int $customerId
      * @return bool
      */
     private function isRateLimitOk(int $customerId)
@@ -234,7 +234,7 @@ class LookupformPost extends AbstractAccount
      * Link a guest order to the authenticated customer.
      *
      * @param CustomerInterface|false $customer
-     * @param OrderInterface $order
+     * @param OrderInterface          $order
      */
     protected function addCustomerIdToOrder($customer, $order)
     {

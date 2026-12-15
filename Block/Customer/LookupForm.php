@@ -18,6 +18,7 @@ use Magento\Newsletter\Model\SubscriberFactory;
 
 /**
  * Class LookupForm
+ *
  * @package MagePal\GuestToCustomer\Block\Customer
  */
 
@@ -54,12 +55,13 @@ class LookupForm extends Template
 
     /**
      * LookupForm constructor.
-     * @param Context $context
-     * @param Session $customerSession
-     * @param SubscriberFactory $subscriberFactory
+     *
+     * @param Context                     $context
+     * @param Session                     $customerSession
+     * @param SubscriberFactory           $subscriberFactory
      * @param CustomerRepositoryInterface $customerRepository
-     * @param AccountManagementInterface $customerAccountManagement
-     * @param array $data
+     * @param AccountManagementInterface  $customerAccountManagement
+     * @param array                       $data
      */
     public function __construct(
         Context $context,
@@ -105,5 +107,4 @@ class LookupForm extends Template
     {
         return $this->getUrl('customer/account/');
     }
-
 }

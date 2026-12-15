@@ -3,7 +3,7 @@
  * Copyright © MagePal LLC. All rights reserved.
  * See COPYING.txt for license details.
  * https://www.magepal.com | support@magepal.com
-*/
+ */
 
 namespace MagePal\GuestToCustomer\Plugin\Api;
 
@@ -32,7 +32,7 @@ class OrderCustomerManagementInterfacePlugin
     /**
      * OrderCustomerManagementInterfacePlugin constructor.
      *
-     * @param Data $helperData
+     * @param Data                     $helperData
      * @param OrderRepositoryInterface $orderRepository
      */
     public function __construct(
@@ -46,9 +46,9 @@ class OrderCustomerManagementInterfacePlugin
     }
 
     /**
-     * @param OrderCustomerManagementInterface $subject
-     * @param callable $proceed
-     * @param int $orderId Order entity ID
+     * @param  OrderCustomerManagementInterface $subject
+     * @param  callable                         $proceed
+     * @param  int                              $orderId Order entity ID
      * @return mixed
      */
     public function aroundCreate(

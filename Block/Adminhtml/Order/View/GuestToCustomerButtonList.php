@@ -14,18 +14,15 @@ use Magento\Framework\UrlInterface;
 use Magento\Sales\Api\Data\OrderInterface;
 use MagePal\GuestToCustomer\Helper\Data;
 
-/**
- * Class GuestToCustomerButtonList
- * @package MagePal\GuestToCustomer\Block\Adminhtml\Order\View
- */
 class GuestToCustomerButtonList extends ButtonList
 {
     /**
      * GuestToCustomerButtonList constructor.
-     * @param ItemFactory $itemFactory
-     * @param Registry $coreRegistry
+     *
+     * @param ItemFactory  $itemFactory
+     * @param Registry     $coreRegistry
      * @param UrlInterface $urlBuilder
-     * @param Data $helperData
+     * @param Data         $helperData
      */
     public function __construct(
         ItemFactory $itemFactory,
@@ -35,18 +32,22 @@ class GuestToCustomerButtonList extends ButtonList
     ) {
         parent::__construct($itemFactory);
 
-        /** @var OrderInterface $order */
+        /**
+         * @var OrderInterface $order
+        */
         $order = $coreRegistry->registry('current_order');
 
         if ($helperData->isEnabled() && $order && !$order->getCustomerId()) {
             $message = __('Are you sure you want to do this?');
             $url = $urlBuilder->getUrl('guesttocustomer/customer/index');
 
-            $this->add('guesttocustomer', [
+            $this->add(
+                'guesttocustomer', [
                 'label' => __('Convert to Customer'),
                 'onclick' => "gustToCustomerButtonClick('{$url}', '{$order->getId()}', '{$message}')",
                 'id' => 'gustToCustomerButtonClick'
-            ]);
+                ]
+            );
         }
     }
 }

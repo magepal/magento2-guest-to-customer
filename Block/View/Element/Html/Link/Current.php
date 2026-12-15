@@ -12,6 +12,7 @@ use MagePal\GuestToCustomer\Helper\Data;
 
 /**
  * Class Current
+ *
  * @package MagePal\GuestToCustomer\Block\View\Element\Html\Link
  */
 class Current extends \Magento\Framework\View\Element\Html\Link\Current
@@ -23,10 +24,10 @@ class Current extends \Magento\Framework\View\Element\Html\Link\Current
     /**
      * Constructor
      *
-     * @param Context $context
+     * @param Context              $context
      * @param DefaultPathInterface $defaultPath
-     * @param array $data
-     * @param Data $helperData
+     * @param Data                 $helperData
+     *  @param array                $data
      */
     public function __construct(
         Context $context,

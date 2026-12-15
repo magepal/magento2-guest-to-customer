@@ -6,13 +6,13 @@
  */
 
 /**
- * @var $block MagePal\GuestToCustomer\Block\Customer\LookupForm
- *  @var Magento\Framework\Escaper $escaper
+ * @var MagePal\GuestToCustomer\Block\Customer\LookupForm $block
+ * @var Magento\Framework\Escaper $escaper
  */
 ?>
 
 <form class="form form-edit-account"
-      action="<?= $block->escapeUrl($block->getPostUrl()) ?>"
+      action="<?= $escaper->escapeUrl($block->getPostUrl()) ?>"
       method="post" id="form-validate"
       data-hasrequired="<?= $escaper->escapeHtmlAttr(__('* Required Fields')) ?>"
       autocomplete="off" >

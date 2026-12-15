@@ -16,6 +16,7 @@ use Magento\Store\Model\ScopeInterface;
 
 /**
  * Class Data
+ *
  * @package MagePal\GuestToCustomer\Helper
  */
 class Data extends AbstractHelper
@@ -23,11 +24,9 @@ class Data extends AbstractHelper
     const XML_PATH_ACTIVE = 'guesttocustomer/general/active';
     const XML_CUSTOMER_DASHBOARD = 'guesttocustomer/general/customer_dashboard';
     const XML_CUSTOMER_ALREADY_EXISTS = 'guesttocustomer/general/merge_customer_already_exists';
-
     const XML_PATH_EMAIL_ADMIN_ENABLED = 'guesttocustomer/email_notification/admin_enabled';
     const XML_PATH_EMAIL_IDENTITY = 'guesttocustomer/email_notification/email_identity';
     const XML_PATH_EMAIL_TEMPLATE = 'guesttocustomer/email_notification/email_template';
-
     const XML_MERGE_CUSTOMER_GROUP = 'guesttocustomer/merge/group';
     const XML_MERGE_CUSTOMER_NAME = 'guesttocustomer/merge/name';
     const XML_MERGE_CUSTOMER_DOB = 'guesttocustomer/merge/dob';
@@ -36,7 +35,6 @@ class Data extends AbstractHelper
 
     /**
      * @param Context $context
-     * @param ObjectManagerInterface
      */
     public function __construct(
         Context $context
@@ -66,6 +64,7 @@ class Data extends AbstractHelper
 
     /**
      * Automatically add order to existing customer with same email address.
+     *
      * @return bool
      */
     public function isMergeIfCustomerAlreadyExists()
@@ -112,24 +111,26 @@ class Data extends AbstractHelper
     /**
      * Dispatch event when a guest order is linked to a customer.
      *
-     * @param int $customerId
-     * @param string $incrementId Order increment ID (visible order number)
-     * @param int|null $entityId Order entity ID (database primary key)
+     * @param  int      $customerId
+     * @param  string   $incrementId Order increment ID (visible order number)
+     * @param  int|null $entityId    Order entity ID (database primary key)
      * @return $this
      */
     public function dispatchCustomerOrderLinkEvent($customerId, $incrementId, $entityId)
     {
-        $this->_eventManager->dispatch('magepal_guest_to_customer_save', [
+        $this->_eventManager->dispatch(
+            'magepal_guest_to_customer_save', [
             'customer_id' => $customerId,
             'order_id' => $entityId,
             'increment_id' => $incrementId
-        ]);
+            ]
+        );
 
         return $this;
     }
 
     /**
-     * @param $order OrderInterface
+     * @param $order    OrderInterface
      * @param $customer CustomerInterface
      */
     public function setCustomerData(OrderInterface $order, CustomerInterface $customer)

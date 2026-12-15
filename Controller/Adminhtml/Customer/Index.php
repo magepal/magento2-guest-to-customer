@@ -27,6 +27,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Class Index
+ *
  * @package MagePal\GuestToCustomer\Controller\Adminhtml\Customer
  */
 class Index extends Action
@@ -83,14 +84,15 @@ class Index extends Action
 
     /**
      * Index constructor.
-     * @param Context $context
-     * @param OrderRepositoryInterface $orderRepository
-     * @param CustomerRepositoryInterface $customerRepository
+     *
+     * @param Context                          $context
+     * @param OrderRepositoryInterface         $orderRepository
+     * @param CustomerRepositoryInterface      $customerRepository
      * @param OrderCustomerManagementInterface $orderCustomerService
-     * @param JsonFactory $resultJsonFactory
-     * @param Session $authSession
-     * @param Data $helperData
-     * @param EmailNotification $emailNotification
+     * @param JsonFactory                      $resultJsonFactory
+     * @param Session                          $authSession
+     * @param Data                             $helperData
+     * @param EmailNotification                $emailNotification
      */
     public function __construct(
         Context $context,
@@ -121,6 +123,7 @@ class Index extends Action
 
     /**
      * Index action
+     *
      * @return Json
      */
     public function execute()
@@ -136,14 +139,16 @@ class Index extends Action
         }
 
         try {
-            /** @var $order OrderInterface */
+            /**
+             * @var $order OrderInterface
+            */
             $order = $this->orderRepository->get($orderId);
         } catch (\Magento\Framework\Exception\NoSuchEntityException $e) {
             return $resultJson->setData($this->getMessage(true, 'Order not found.'));
         } catch (Exception $e) {
             // Log the real error internally; do not expose raw exception messages to the admin UI
             $this->messageManager->addError(__('Failed to load order. Please try again.'));
-            $this->logger->critical(__('Guest to Customer failed to load order. Please try again. %1', $e->getMessage() ));
+            $this->logger->critical(__('Guest to Customer failed to load order. Please try again. %1', $e->getMessage()));
             return $resultJson->setData($this->getMessage(true, 'Failed to load order.'));
         }
 
@@ -194,7 +199,7 @@ class Index extends Action
         } catch (Exception $e) {
             // Log the real error internally; do not expose raw exception messages to the admin UI
             $this->messageManager->addError(__('Order conversion failed: Please try again'));
-            $this->logger->critical(__('Guest to Customer conversion failed. Please try again. %1', $e->getMessage() ));
+            $this->logger->critical(__('Guest to Customer conversion failed. Please try again. %1', $e->getMessage()));
             return $resultJson->setData($this->getMessage(true, 'Order conversion failed.'));
         }
     }
@@ -202,8 +207,8 @@ class Index extends Action
     /**
      * @inheritdoc
      *
-     * @param string $customerEmail
-     * @param int|null $websiteId
+     * @param  string   $customerEmail
+     * @param  int|null $websiteId
      * @return bool
      * @throws LocalizedException
      */
@@ -231,8 +236,8 @@ class Index extends Action
     }
 
     /**
-     * @param $hasError
-     * @param $message
+     * @param  $hasError
+     * @param  $message
      * @return array
      */
     protected function getMessage($hasError, $message)

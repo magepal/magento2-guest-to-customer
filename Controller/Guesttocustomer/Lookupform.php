@@ -35,10 +35,10 @@ class Lookupform extends AbstractAccount
     protected $resultPageFactory;
 
     /**
-     * @param Context $context
-     * @param Session $customerSession
+     * @param Context     $context
+     * @param Session     $customerSession
      * @param PageFactory $resultPageFactory
-     * @param Data $helperData
+     * @param Data        $helperData
      */
     public function __construct(
         Context $context,
