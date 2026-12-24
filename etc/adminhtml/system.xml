@@ -62,13 +62,22 @@
                     <comment>Notify the order email address when a guest order is linked to a customer account by an admin.</comment>
                 </field>
                 <field id="email_identity" translate="label" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
-                    <label>Email Sender</label>
+                    <label>Notification Email Sender</label>
                     <source_model>Magento\Config\Model\Config\Source\Email\Identity</source_model>
                 </field>
                 <field id="email_template" translate="label" type="select" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
-                    <label>Email Template</label>
+                    <label>Notification Email Template</label>
                     <source_model>Magento\Config\Model\Config\Source\Email\Template</source_model>
-                    <comment>Email template chosen must be of type "Guest to Customer".</comment>
+                    <comment>Notification email sent when a previous guest order is linked to a customer account.</comment>
+                </field>
+                <field id="claim_email_identity" translate="label" type="select" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Order Claim Confirmation Email Sender</label>
+                    <source_model>Magento\Config\Model\Config\Source\Email\Identity</source_model>
+                </field>
+                <field id="claim_template" translate="label" type="select" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Order Claim Confirmation Email Template</label>
+                    <source_model>Magento\Config\Model\Config\Source\Email\Template</source_model>
+                    <comment>Email template used to send guest order claim links.</comment>
                 </field>
             </group>
             <group id="merge" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">

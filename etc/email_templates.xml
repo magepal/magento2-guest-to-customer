@@ -7,5 +7,6 @@
  */
 -->
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Email:etc/email_templates.xsd">
-    <template id="guesttocustomer_email_notification_email_template" label="Guest Order Linked to Customer Account Notification" file="guest_order_linked.html" type="html" module="MagePal_GuestToCustomer" area="frontend"/>
+    <template id="guesttocustomer_email_notification_email_template" label="Guest Order Linked Notification" file="guest_order_linked.html" type="html" module="MagePal_GuestToCustomer" area="frontend"/>
+    <template id="guesttocustomer_email_notification_claim_template" label="Guest Order Claim Confirmation" file="guest_order_claim.html" type="html" module="MagePal_GuestToCustomer" area="frontend"/>
 </config>

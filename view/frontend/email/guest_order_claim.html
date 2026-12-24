@@ -1,0 +1,29 @@
+<!--
+/**
+ * Copyright © MagePal LLC. All rights reserved.
+ * See COPYING.txt for license details.
+ * https://www.magepal.com | support@magepal.com
+ */
+-->
+<!--@subject {{trans "Confirm your guest order claim"}} @-->
+<!--@vars {
+"var order_id":"Order Id",
+"var claim_url":"Claim confirmation URL",
+"var claim_expiration_minutes":"Claim link expiration in minutes",
+"var store.frontend_name":"Store Frontend Name"
+} @-->
+{{template config_path="design/email/header_template"}}
+
+<table>
+    <tr class="email-intro">
+        <td>
+            <p class="greeting">{{trans "Hello,"}}</p>
+            <p>{{trans "A request was made to add guest order #%order_id to a customer account." order_id=$order_id}}</p>
+            <p>{{trans "To confirm that you have access to this order's email address, sign in to the customer account that requested the link and confirm the claim."}}</p>
+            <p><a href="{{var claim_url}}">{{trans "Confirm guest order claim"}}</a></p>
+            <p>{{trans "For your security, this single-use link will expire in %minutes minutes. If you did not initiate this request, no further action is needed and you may ignore this email." minutes=$claim_expiration_minutes}}</p>
+        </td>
+    </tr>
+</table>
+
+{{template config_path="design/email/footer_template"}}

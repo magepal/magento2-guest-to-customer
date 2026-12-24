@@ -7,24 +7,22 @@
 namespace MagePal\GuestToCustomer\Controller\Guesttocustomer;
 
 use Exception;
-use Magento\Customer\Api\AccountManagementInterface;
-use Magento\Customer\Api\Data\CustomerInterface;
 use Magento\Customer\Controller\AbstractAccount;
 use Magento\Customer\Model\Session;
 use Magento\Framework\Api\SearchCriteriaBuilder;
 use Magento\Framework\App\Action\Context;
+use Magento\Framework\App\CacheInterface;
 use Magento\Framework\Controller\Result\Redirect;
 use Magento\Framework\Data\Form\FormKey\Validator;
 use Magento\Framework\HTTP\PhpEnvironment\RemoteAddress;
-use Magento\Framework\View\Result\Page;
-use Magento\Framework\View\Result\PageFactory;
-use Magento\Sales\Api\Data\OrderInterface;
+use Magento\Framework\UrlInterface;
 use Magento\Sales\Api\OrderRepositoryInterface;
 use Magento\Store\Model\StoreManagerInterface;
-use Magento\Framework\App\CacheInterface;
-use Psr\Log\LoggerInterface;
 use MagePal\GuestToCustomer\Helper\Data;
+use MagePal\GuestToCustomer\Model\ClaimLink;
 use MagePal\GuestToCustomer\Model\EmailNotification;
+use MagePal\GuestToCustomer\Model\OrderLink;
+use Psr\Log\LoggerInterface;
 
 class LookupformPost extends AbstractAccount
 {
@@ -39,16 +37,6 @@ class LookupformPost extends AbstractAccount
     protected $session;
 
     /**
-     * @var PageFactory
-     */
-    protected $resultPageFactory;
-
-    /**
-     * @var OrderRepositoryInterface
-     */
-    protected $orderRepository;
-
-    /**
      * @var Validator
      */
     protected $formKeyValidator;
@@ -59,14 +47,14 @@ class LookupformPost extends AbstractAccount
     protected $searchCriteriaBuilder;
 
     /**
+     * @var OrderRepositoryInterface
+     */
+    protected $orderRepository;
+
+    /**
      * @var StoreManagerInterface
      */
     protected $storeManager;
-
-    /**
-     * @var AccountManagementInterface
-     */
-    protected $accountManagement;
 
     /**
      * @var LoggerInterface
@@ -86,46 +74,65 @@ class LookupformPost extends AbstractAccount
     private EmailNotification $emailNotification;
 
     /**
-     * @param Context                    $context
-     * @param Session                    $customerSession
-     * @param PageFactory                $resultPageFactory
-     * @param Data                       $helperData
-     * @param OrderRepositoryInterface   $orderRepository
-     * @param SearchCriteriaBuilder      $searchCriteriaBuilder
-     * @param Validator                  $formKeyValidator
-     * @param StoreManagerInterface      $storeManager
-     * @param AccountManagementInterface $accountManagement
-     * @param LoggerInterface            $logger
-     * @param CacheInterface             $cache
-     * @param RemoteAddress              $remoteAddress
+     * @var OrderLink
+     */
+    private OrderLink $orderLink;
+
+    /**
+     * @var ClaimLink
+     */
+    private ClaimLink $claimLink;
+
+    /**
+     * @var UrlInterface
+     */
+    private UrlInterface $urlBuilder;
+
+    /**
+     * @param Context $context
+     * @param Session $customerSession
+     * @param Data $helperData
+     * @param SearchCriteriaBuilder $searchCriteriaBuilder
+     * @param OrderRepositoryInterface $orderRepository
+     * @param Validator $formKeyValidator
+     * @param StoreManagerInterface $storeManager
+     * @param LoggerInterface $logger
+     * @param CacheInterface $cache
+     * @param RemoteAddress $remoteAddress
+     * @param EmailNotification $emailNotification
+     * @param ClaimLink $claimLink
+     * @param OrderLink $orderLink
+     * @param UrlInterface $urlBuilder
      */
     public function __construct(
         Context $context,
         Session $customerSession,
-        PageFactory $resultPageFactory,
         Data $helperData,
-        OrderRepositoryInterface $orderRepository,
         SearchCriteriaBuilder $searchCriteriaBuilder,
+        OrderRepositoryInterface $orderRepository,
         Validator $formKeyValidator,
         StoreManagerInterface $storeManager,
-        AccountManagementInterface $accountManagement,
         LoggerInterface $logger,
         CacheInterface $cache,
         RemoteAddress $remoteAddress,
-        EmailNotification $emailNotification
+        EmailNotification $emailNotification,
+        ClaimLink $claimLink,
+        OrderLink $orderLink,
+        UrlInterface $urlBuilder
     ) {
-        $this->resultPageFactory = $resultPageFactory;
         $this->session = $customerSession;
         $this->helperData = $helperData;
-        $this->orderRepository = $orderRepository;
         $this->searchCriteriaBuilder = $searchCriteriaBuilder;
+        $this->orderRepository = $orderRepository;
         $this->formKeyValidator = $formKeyValidator;
         $this->storeManager = $storeManager;
-        $this->accountManagement = $accountManagement;
         $this->logger = $logger;
         $this->cache = $cache;
         $this->remoteAddress = $remoteAddress;
         $this->emailNotification = $emailNotification;
+        $this->claimLink = $claimLink;
+        $this->orderLink = $orderLink;
+        $this->urlBuilder = $urlBuilder;
 
         parent::__construct($context);
     }
@@ -133,7 +140,7 @@ class LookupformPost extends AbstractAccount
     /**
      * Customer login form page
      *
-     * @return Redirect|Page
+     * @return Redirect
      */
     public function execute()
     {
@@ -166,23 +173,56 @@ class LookupformPost extends AbstractAccount
                 ->create();
 
             $orderList = $this->orderRepository->getList($searchCriteria);
+            $customerOrderLinked = false;
 
             if ($orderList->getTotalCount() === 1) {
                 $order = current($orderList->getItems());
+                $orderCreatedAt = strtotime((string)$order->getCreatedAt());
+                $customerCreatedAt = strtotime((string)$customer->getCreatedAt());
 
-                try {
-                    $this->addCustomerIdToOrder($customer, $order);
-                } catch (Exception $e) {
-                    $this->logger->error(
-                        'Failed to link guest order ' . $incrementId . ' to customer ' . $customer->getId() . ': ' . $e->getMessage(),
-                        ['exception' => $e]
-                    );
-                    $this->messageManager->addErrorMessage(__('Unknown error please try again.'));
+                if ($orderCreatedAt !== false
+                    && $customerCreatedAt !== false
+                    && strcasecmp((string)$order->getCustomerEmail(), (string)$customer->getEmail()) === 0
+                ) {
+                    if ($customerCreatedAt < $orderCreatedAt) {
+                        try {
+                            $customerOrderLinked = $this->orderLink->addCustomerIdToOrder($customer, $order);
+                        } catch (Exception $e) {
+                            $this->logger->error(
+                                'Failed to link guest order ' . $incrementId
+                                . ' to customer ' . $customer->getId() . ': ' . $e->getMessage(),
+                                ['exception' => $e]
+                            );
+                        }
+                    } elseif ($orderCreatedAt < $customerCreatedAt && $order->getProtectCode()) {
+                        try {
+                            $claimToken = $this->claimLink->createToken($order, $customer);
+                            $claimUrl = $this->urlBuilder->getUrl(
+                                'customer/guesttocustomer/claim',
+                                [
+                                    '_scope' => (int)$order->getStoreId(),
+                                    '_nosid' => true,
+                                    '_query' => ['claim_token' => $claimToken]
+                                ]
+                            );
+                            $this->emailNotification->sendClaimLink($order, $order->getStoreId(), $claimUrl);
+                        } catch (Exception $e) {
+                            $this->logger->error(
+                                'Failed to send guest order claim link for order ' . $incrementId
+                                . ': ' . $e->getMessage(),
+                                ['exception' => $e]
+                            );
+                        }
+                    }
                 }
+            }
 
+            if ($customerOrderLinked) {
+                $this->messageManager->addSuccessMessage(__('Order was successfully added to your account'));
             } else {
-                // Generic error message to prevent order increment ID enumeration
-                $this->messageManager->addErrorMessage(__('We can\'t find the order.'));
+                $this->messageManager->addSuccessMessage(
+                    __('If an eligible order is found, it will be linked to your account or a confirmation link will be sent to the order email address.')
+                );
             }
         } else {
             $this->messageManager->addErrorMessage(__('We can\'t find the order.'));
@@ -190,6 +230,9 @@ class LookupformPost extends AbstractAccount
 
         return $resultRedirect->setPath('*/*/lookupform');
     }
+
+
+
 
     /**
      * Sanitize order increment ID input to prevent injection.
@@ -230,42 +273,4 @@ class LookupformPost extends AbstractAccount
         return true;
     }
 
-    /**
-     * Link a guest order to the authenticated customer.
-     *
-     * @param CustomerInterface|false $customer
-     * @param OrderInterface          $order
-     */
-    protected function addCustomerIdToOrder($customer, $order)
-    {
-        // Reload order to detect race conditions: another request may have claimed it already
-        $freshOrder = $this->orderRepository->get($order->getId());
-        if ($customer && !$freshOrder->getCustomerId()
-            && strcasecmp($freshOrder->getCustomerEmail(), $customer->getEmail()) === 0
-        ) {
-            $this->helperData->setCustomerData($freshOrder, $customer);
-
-            $comment = sprintf(
-                __("Guest order converted by customer: %s (Customer ID: %s)"),
-                $customer->getEmail(),
-                $customer->getId()
-            );
-
-            $freshOrder->addStatusHistoryComment($comment);
-            $this->orderRepository->save($freshOrder);
-
-            $this->helperData->dispatchCustomerOrderLinkEvent(
-                $customer->getId(),
-                $freshOrder->getIncrementId(),
-                $freshOrder->getId()
-            );
-
-            $this->emailNotification->send($order, $order->getStoreId());
-
-            $this->messageManager->addSuccessMessage(__('Order was successfully added to your account'));
-        } else {
-            // Generic error message to prevent enumeration of order ownership status
-            $this->messageManager->addErrorMessage(__('We can\'t find the order.'));
-        }
-    }
 }

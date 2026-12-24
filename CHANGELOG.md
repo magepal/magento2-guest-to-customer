@@ -1,3 +1,9 @@
+1.6.1
+=============
+* ##### Security Fixes:
+    * Require mailbox access to be confirmed through a one-time email claim link before linking guest orders from the customer dashboard
+    * Return generic lookup responses and retain store-scoped guest order lookup
+
 1.6.0
 =============
 * ##### New Features:

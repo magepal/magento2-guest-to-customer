@@ -1,0 +1,26 @@
+<?php
+/**
+ * Copyright © MagePal LLC. All rights reserved.
+ * See COPYING.txt for license details.
+ * https://www.magepal.com | support@magepal.com
+ */
+
+/** @var MagePal\GuestToCustomer\Block\Customer\Claim $block */
+/** @var Magento\Framework\Escaper $escaper */
+?>
+
+<div class="guest-order-claim">
+    <p><?= $escaper->escapeHtml(__('Confirm that you want to add this guest order to your account.')) ?></p>
+    <form class="form" action="<?= $escaper->escapeUrl($block->getPostUrl()) ?>" method="post">
+        <?= $block->getBlockHtml('formkey') ?>
+        <input type="hidden" name="claim_token"
+               value="<?= $escaper->escapeHtmlAttr($block->getClaimToken()) ?>">
+        <div class="actions-toolbar">
+            <div class="primary">
+                <button type="submit" class="action primary">
+                    <span><?= $escaper->escapeHtml(__('Confirm and add order')) ?></span>
+                </button>
+            </div>
+        </div>
+    </form>
+</div>

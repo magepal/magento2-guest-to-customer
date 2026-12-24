@@ -27,6 +27,7 @@ class EmailNotification
      * Default email template identifier for guest order linked notification.
      */
     const DEFAULT_EMAIL_TEMPLATE = 'guesttocustomer_email_notification_email_template';
+    const CLAIM_EMAIL_TEMPLATE = 'guesttocustomer_email_notification_claim_template';
 
     /**
      * @var TransportBuilder
@@ -54,6 +55,7 @@ class EmailNotification
      * @param TransportBuilder $transportBuilder
      * @param LoggerInterface  $logger
      * @param Data             $helperData
+     * @param StateInterface   $inlineTranslation
      */
     public function __construct(
         TransportBuilder $transportBuilder,
@@ -114,6 +116,58 @@ class EmailNotification
         } catch (Exception $e) {
             $this->logger->error(
                 'Failed to send guest order linked email for order ' . $order->getIncrementId()
+                . ': ' . $e->getMessage(),
+                ['exception' => $e]
+            );
+            return false;
+        } finally {
+            $this->inlineTranslation->resume();
+        }
+    }
+
+    /**
+     * Send the one-time order claim link to the address used for guest checkout.
+     *
+     * @param OrderInterface $order
+     * @param int $storeId
+     * @param string $claimUrl
+     * @return bool
+     */
+    public function sendClaimLink(OrderInterface $order, int $storeId, string $claimUrl): bool
+    {
+        $this->inlineTranslation->suspend();
+
+        try {
+            $templateId = $this->helperData->getClaimEmailTemplateId();
+            if (empty($templateId)) {
+                $templateId = self::CLAIM_EMAIL_TEMPLATE;
+            }
+            $this->transportBuilder->setTemplateIdentifier($templateId);
+            $this->transportBuilder->setTemplateOptions(
+                [
+                    'area' => \Magento\Framework\App\Area::AREA_FRONTEND,
+                    'store' => $storeId
+                ]
+            );
+            $this->transportBuilder->setTemplateVars(
+                [
+                    'order_id' => $order->getIncrementId(),
+                    'claim_url' => $claimUrl,
+                    'claim_expiration_minutes' => (int)(ClaimLink::TOKEN_TTL / 60),
+                    'store' => $order->getStore()
+                ]
+            );
+            $this->transportBuilder->setFromByScope(
+                $this->helperData->getClaimEmailIdentity(),
+                $storeId
+            );
+            $this->transportBuilder->addTo($order->getCustomerEmail(), $order->getCustomerName());
+
+            $this->transportBuilder->getTransport()->sendMessage();
+            return true;
+        } catch (Exception $e) {
+            $this->logger->error(
+                'Failed to send guest order claim email for order ' . $order->getIncrementId()
                 . ': ' . $e->getMessage(),
                 ['exception' => $e]
             );

@@ -27,6 +27,8 @@ class Data extends AbstractHelper
     const XML_PATH_EMAIL_ADMIN_ENABLED = 'guesttocustomer/email_notification/admin_enabled';
     const XML_PATH_EMAIL_IDENTITY = 'guesttocustomer/email_notification/email_identity';
     const XML_PATH_EMAIL_TEMPLATE = 'guesttocustomer/email_notification/email_template';
+    const XML_PATH_CLAIM_EMAIL_IDENTITY = 'guesttocustomer/email_notification/claim_email_identity';
+    const XML_PATH_CLAIM_EMAIL_TEMPLATE = 'guesttocustomer/email_notification/claim_template';
     const XML_MERGE_CUSTOMER_GROUP = 'guesttocustomer/merge/group';
     const XML_MERGE_CUSTOMER_NAME = 'guesttocustomer/merge/name';
     const XML_MERGE_CUSTOMER_DOB = 'guesttocustomer/merge/dob';
@@ -104,6 +106,32 @@ class Data extends AbstractHelper
     {
         return $this->scopeConfig->getValue(
             self::XML_PATH_EMAIL_TEMPLATE,
+            ScopeInterface::SCOPE_STORE
+        );
+    }
+
+    /**
+     * Get the configured email template identifier for guest order claim emails.
+     *
+     * @return string
+     */
+    public function getClaimEmailTemplateId()
+    {
+        return $this->scopeConfig->getValue(
+            self::XML_PATH_CLAIM_EMAIL_TEMPLATE,
+            ScopeInterface::SCOPE_STORE
+        );
+    }
+
+    /**
+     * Get the configured email identity for guest order claim emails.
+     *
+     * @return string
+     */
+    public function getClaimEmailIdentity()
+    {
+        return $this->scopeConfig->getValue(
+            self::XML_PATH_CLAIM_EMAIL_IDENTITY,
             ScopeInterface::SCOPE_STORE
         );
     }

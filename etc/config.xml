@@ -20,6 +20,8 @@
                 <admin_enabled>0</admin_enabled>
                 <email_identity>general</email_identity>
                 <email_template>guesttocustomer_email_notification_email_template</email_template>
+                <claim_email_identity>general</claim_email_identity>
+                <claim_template>guesttocustomer_email_notification_claim_template</claim_template>
             </email_notification>
         </guesttocustomer>
     </default>
